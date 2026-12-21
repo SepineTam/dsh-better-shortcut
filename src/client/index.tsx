@@ -1,15 +1,146 @@
-import type { Context } from '@deepseek-ai/cordis'
+/**
+ * dsh-better-shortcut browser entry.
+ *
+ * Registers nine position commands (`primary` + 1..9) in the host shortcuts
+ * service. Each command resolves against the rows currently laid out in the
+ * workspace sidebar and opens the target through the host's navigation
+ * service. A trailing row occupant both shows the effective keycap and feeds
+ * the visibility probe; see row-registry.ts.
+ */
 
-/** Client-side plugin name used for diagnostics. */
+import type { Context } from '@deepseek-ai/cordis'
+import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
+import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type { ShortcutCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
+import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { KeycapBadge } from './KeycapBadge.js'
+import { desktopDefaults, switchCommandId } from './keycaps.js'
+import { LOCALE_DICTIONARIES, NS } from './locale.js'
+import { MAX_SWITCH_SLOTS } from './numbering.js'
+import { ModifierReveal } from './reveal.js'
+import { RowRegistry } from './row-registry.js'
+
+/** Client plugin name used in diagnostics. */
 export const name = 'dsh-better-shortcut'
 
+/** Services that must be available before the browser commands are installed. */
+export const inject = ['locale', 'shortcuts', 'slots', 'sessions', 'workspaces', 'uiWorkspace']
+
+/** Slot occupant id for the trailing keycap hint. */
+const BADGE_ID = 'better-shortcut-keycap'
+
 /**
- * Browser entry placeholder.
+ * Install the visible-conversation number switcher.
  *
- * Feature code is added in a follow-up commit. Keeping this entry
- * side-effect free lets the build and module-loader infrastructure be
- * verified independently.
+ * @param ctx - client root context with locale, shortcuts, slots, session/workspace state and navigation.
  */
-export function apply(_ctx: Context): void {
-  // Intentionally empty in the infrastructure commit.
+export function apply(ctx: Context): void {
+  ctx.effect(() => {
+    const disposers = Object.entries(LOCALE_DICTIONARIES).map(([locale, dict]) =>
+      ctx.locale.register(NS, locale, dict),
+    )
+    return () => {
+      for (const dispose of disposers) dispose()
+    }
+  }, 'dsh-better-shortcut: locale')
+  const t = ctx.locale.bind(NS)
+
+  const isVisibleConversation = (id: string): boolean => {
+    const archived = ctx.workspaces.list.getSnapshot().archivedSessionIds as readonly string[]
+    if (archived.includes(id)) return false
+    const summary = ctx.sessions.list.getSnapshot().byId[id as SessionId]
+    if (summary === undefined || summary.blank) return false
+    return summary.origin !== 'subagent' && summary.origin !== 'side'
+  }
+
+  const registry = new RowRegistry({ isSwitchable: isVisibleConversation })
+  const reveal = new ModifierReveal(ctx.shortcuts.platform)
+
+  ctx.effect(() => reveal.attach(window), 'dsh-better-shortcut: hold-to-reveal observer')
+  ctx.effect(
+    () => () => {
+      registry.dispose()
+    },
+    'dsh-better-shortcut: row registry',
+  )
+  // Rank pills and effective keycaps both depend on these snapshots.
+  ctx.effect(
+    () => ctx.workspaces.list.subscribe(() => registry.invalidate()),
+    'dsh-better-shortcut: archive state',
+  )
+  ctx.effect(
+    () => ctx.sessions.list.subscribe(() => registry.invalidate()),
+    'dsh-better-shortcut: session state',
+  )
+  ctx.effect(
+    () => ctx.shortcuts.catalog.subscribe(() => registry.invalidate()),
+    'dsh-better-shortcut: shortcut catalog',
+  )
+  ctx.effect(
+    () => ctx.shortcuts.config.subscribe(() => registry.invalidate()),
+    'dsh-better-shortcut: shortcut config',
+  )
+
+  ctx.effect(
+    () =>
+      ctx.slots.inject('sidebar.session.row.trailing', () =>
+        ctx.slots.register(
+          {
+            name: 'sidebar.session.row.trailing',
+            id: BADGE_ID,
+            order: 10,
+            inject: () => ({ registry, shortcuts: ctx.shortcuts, reveal }),
+          },
+          KeycapBadge,
+        ),
+      ),
+    'dsh-better-shortcut: row keycap slot',
+  )
+
+  const currentSessionId = (): string | undefined => {
+    const rows = Object.values(ctx.sessions.list.getSnapshot().byId) as SessionSummary[]
+    return rows.find((row) => (row.retainedBy?.mainView ?? 0) > 0)?.id
+  }
+
+  const registerSwitchCommand = (position: number): void => {
+    const id = switchCommandId(position)
+    const resolve: ShortcutCommand['resolve'] = (context) => {
+      // macOS/Windows Desktop dispatch takes priority over modals without consulting
+      // `modals`; refuse explicitly so a dialog keeps the keyboard.
+      if (context.modal !== null) return { status: 'blocked', reason: t('blocked.modal') }
+      const target = registry.resolve(position)
+      if (target === undefined) return { status: 'blocked', reason: t('blocked.noTarget', { n: position }) }
+      return {
+        status: 'handled',
+        run: () => {
+          if (currentSessionId() === target) return
+          ctx.uiWorkspace.openSession(target as SessionId)
+        },
+      }
+    }
+    ctx.effect(
+      () =>
+        ctx.shortcuts.register({
+          id,
+          label: () => t('command.label', { n: position }),
+          aliases: [
+            `quick switch ${position}`,
+            `switch to conversation ${position}`,
+            `第 ${position} 个对话`,
+          ],
+          defaults: desktopDefaults(position),
+          regions: ['page', 'editable'],
+          modals: [],
+          resolve,
+        }),
+      `dsh-better-shortcut: ${id}`,
+    )
+  }
+
+  for (let position = 1; position <= MAX_SWITCH_SLOTS; position += 1) registerSwitchCommand(position)
 }
