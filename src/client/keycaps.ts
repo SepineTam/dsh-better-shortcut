@@ -1,5 +1,9 @@
 /** Shortcut command identity and effective keycap text shown on each row. */
-import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type {
+  ShortcutCatalogEntry,
+  ShortcutCommandId,
+  ShortcutFixedCatalogEntry,
+} from '@deepseek-ai/dsh-client-shortcuts/client'
 import { MAX_SWITCH_SLOTS } from './numbering.js'
 
 /**
@@ -74,6 +78,29 @@ export function keycapAt(
   if (!Number.isInteger(position) || position < 1 || position > MAX_SWITCH_SLOTS) return null
   const id = switchCommandId(position)
   return keycapOfEntry(catalog.find((entry) => entry.id === id))
+}
+
+/**
+ * Resolve the keycap shown at `position` from the non-editable fixed catalog.
+ *
+ * Desktop macOS/Windows use fixed shortcuts there so Electron's native chord
+ * interception cannot swallow the modifier keyup that hides the hints.
+ *
+ * @param catalog - live fixed shortcut catalog snapshot.
+ * @param status - shortcuts configuration status.
+ * @param position - 1-based visible position.
+ * @returns joined keycaps, or null while not ready or unbound.
+ */
+export function fixedKeycapAt(
+  catalog: readonly ShortcutFixedCatalogEntry[],
+  status: string,
+  position: number,
+): string | null {
+  if (!shortcutsReady(status)) return null
+  if (!Number.isInteger(position) || position < 1 || position > MAX_SWITCH_SLOTS) return null
+  const entry = catalog.find((row) => row.id === switchCommandId(position))
+  if (entry === undefined || entry.bindings.length === 0 || entry.keys.length === 0) return null
+  return entry.keys.join('')
 }
 
 /** Physical key bindings for the desktop position commands. */

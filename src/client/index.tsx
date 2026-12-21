@@ -13,6 +13,7 @@ import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/cli
 import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { ShortcutCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
+import { normalizeBinding, presentBinding } from '@deepseek-ai/dsh-client-shortcuts/protocol'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
@@ -20,7 +21,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { KeycapBadge } from './KeycapBadge.js'
-import { desktopDefaults, switchCommandId } from './keycaps.js'
+import { defaultBindingFor, desktopDefaults, switchCommandId } from './keycaps.js'
 import { LOCALE_DICTIONARIES, NS } from './locale.js'
 import { MAX_SWITCH_SLOTS } from './numbering.js'
 import { ModifierReveal } from './reveal.js'
@@ -108,6 +109,19 @@ export function apply(ctx: Context): void {
     return rows.find((row) => (row.retainedBy?.mainView ?? 0) > 0)?.id
   }
 
+  const switchTo = (position: number): boolean => {
+    const target = registry.resolve(position)
+    if (target === undefined) return false
+    // A non-null activePanelId means a global main panel (for example the
+    // plugin manager) is covering the conversation. The retained mainView
+    // session stays the same in that state, but pressing its number must still
+    // reveal the conversation; only skip when the conversation is already the
+    // visible main surface.
+    if (ctx.layout.panelInfo.getSnapshot().activePanelId === null && currentSessionId() === target) return true
+    ctx.uiWorkspace.openSession(target as SessionId)
+    return true
+  }
+
   const registerSwitchCommand = (position: number): void => {
     const id = switchCommandId(position)
     const resolve: ShortcutCommand['resolve'] = (context) => {
@@ -119,13 +133,7 @@ export function apply(ctx: Context): void {
       return {
         status: 'handled',
         run: () => {
-          // A non-null activePanelId means a global main panel (for example the
-          // plugin manager) is covering the conversation. The retained
-          // mainView session stays the same in that state, but pressing its
-          // number must still reveal the conversation; only skip when the
-          // conversation is already the visible main surface.
-          if (ctx.layout.panelInfo.getSnapshot().activePanelId === null && currentSessionId() === target) return
-          ctx.uiWorkspace.openSession(target as SessionId)
+          switchTo(position)
         },
       }
     }
@@ -148,5 +156,53 @@ export function apply(ctx: Context): void {
     )
   }
 
-  for (let position = 1; position <= MAX_SWITCH_SLOTS; position += 1) registerSwitchCommand(position)
+  const registerFixedSwitchCommand = (position: number): void => {
+    const id = switchCommandId(position)
+    const binding = normalizeBinding(defaultBindingFor(position), ctx.shortcuts.platform)
+    ctx.effect(
+      () =>
+        ctx.shortcuts.registerFixed({
+          id,
+          label: () => t('command.label', { n: position }),
+          keys: presentBinding(binding, ctx.shortcuts.platform).keys,
+          bindings: [binding],
+          group: 'application',
+        }),
+      `dsh-better-shortcut: ${id}`,
+    )
+  }
+
+  // Electron drops the following modifier keyup after a native shortcut chord
+  // on macOS/Windows Desktop, which would leave the hold-to-reveal hints stuck.
+  // Fixed shortcuts bypass native chord interception, so their DOM keyup still
+  // arrives and hints can hide exactly when the user releases the modifier.
+  const useFixedSwitch =
+    ctx.shortcuts.runtime === 'desktop' &&
+    (ctx.shortcuts.platform === 'macos' || ctx.shortcuts.platform === 'windows')
+
+  if (useFixedSwitch) {
+    for (let position = 1; position <= MAX_SWITCH_SLOTS; position += 1) registerFixedSwitchCommand(position)
+    ctx.effect(
+      () =>
+        ctx.shortcuts.observeFixedInput((input) => {
+          if (input.type !== 'keydown') return
+          const { gesture, context } = input
+          if (gesture.composing || gesture.defaultPrevented || gesture.repeat) return
+          if (gesture.alt || gesture.shift) return
+          const primary = ctx.shortcuts.platform === 'macos' ? gesture.meta : gesture.control
+          const secondary = ctx.shortcuts.platform === 'macos' ? gesture.control : gesture.meta
+          if (!primary || secondary) return
+          const match = /^Digit([1-9])$/u.exec(gesture.code)
+          if (match === null) return
+          const position = Number(match[1])
+          if (position < 1 || position > MAX_SWITCH_SLOTS) return
+          input.consume()
+          if (context.modal !== null) return
+          switchTo(position)
+        }),
+      'dsh-better-shortcut: fixed switch input',
+    )
+  } else {
+    for (let position = 1; position <= MAX_SWITCH_SLOTS; position += 1) registerSwitchCommand(position)
+  }
 }
