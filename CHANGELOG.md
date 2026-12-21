@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.0.0...v1.0.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **client:** reveal conversation when switching from another panel ([5cba8ea](https://github.com/SepineTam/dsh-better-shortcut/commit/5cba8eab9e98387b6cfe6f65515be62cb05faa26))
+
 ## 1.0.0 (2026-12-21)
 
 
