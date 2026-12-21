@@ -13,6 +13,7 @@ import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/cli
 import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { ShortcutCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -29,7 +30,7 @@ import { RowRegistry } from './row-registry.js'
 export const name = 'dsh-better-shortcut'
 
 /** Services that must be available before the browser commands are installed. */
-export const inject = ['locale', 'shortcuts', 'slots', 'sessions', 'workspaces', 'uiWorkspace']
+export const inject = ['layout', 'locale', 'shortcuts', 'slots', 'sessions', 'workspaces', 'uiWorkspace']
 
 /** Slot occupant id for the trailing keycap hint. */
 const BADGE_ID = 'better-shortcut-keycap'
@@ -118,7 +119,12 @@ export function apply(ctx: Context): void {
       return {
         status: 'handled',
         run: () => {
-          if (currentSessionId() === target) return
+          // A non-null activePanelId means a global main panel (for example the
+          // plugin manager) is covering the conversation. The retained
+          // mainView session stays the same in that state, but pressing its
+          // number must still reveal the conversation; only skip when the
+          // conversation is already the visible main surface.
+          if (ctx.layout.panelInfo.getSnapshot().activePanelId === null && currentSessionId() === target) return
           ctx.uiWorkspace.openSession(target as SessionId)
         },
       }
