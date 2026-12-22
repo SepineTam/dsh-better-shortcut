@@ -1,7 +1,7 @@
 /** Codex-style keycap hint seated in the sidebar session row's trailing decoration slot. */
 import type { Shortcuts } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { type CSSProperties, useEffect, useRef, useSyncExternalStore } from 'react'
-import { keycapAt } from './keycaps.js'
+import { fixedKeycapAt, keycapAt } from './keycaps.js'
 import type { ModifierReveal } from './reveal.js'
 import type { RowRegistry } from './row-registry.js'
 
@@ -65,10 +65,12 @@ export function KeycapBadge({ sessionId, registry, shortcuts, reveal }: KeycapBa
   }, [registry, sessionId])
 
   const position = snapshot.ranks.get(sessionId)
+  const status = shortcuts.config.getSnapshot().status
   const keycap =
     position === undefined
       ? null
-      : keycapAt(shortcuts.catalog.getSnapshot(), shortcuts.config.getSnapshot().status, position)
+      : (keycapAt(shortcuts.catalog.getSnapshot(), status, position) ??
+        fixedKeycapAt(shortcuts.fixedCatalog?.getSnapshot() ?? [], status, position))
 
   const visible = keycap !== null && revealed
   return (

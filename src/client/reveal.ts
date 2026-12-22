@@ -19,6 +19,7 @@ export class ModifierReveal {
   private readonly listeners = new Set<() => void>()
   private readonly property: 'metaKey' | 'ctrlKey'
   private readonly codes: ReadonlySet<string>
+  private readonly keys: ReadonlySet<string>
   private readonly held = new Set<string>()
   /** Set when a non-modifier key arrives with the modifier already down (for example after an iframe regains focus). */
   private fallback = false
@@ -28,6 +29,7 @@ export class ModifierReveal {
   constructor(platform: ShortcutPlatform) {
     this.property = platform === 'macos' ? 'metaKey' : 'ctrlKey'
     this.codes = new Set(platform === 'macos' ? ['MetaLeft', 'MetaRight'] : ['ControlLeft', 'ControlRight'])
+    this.keys = new Set(platform === 'macos' ? ['Meta', 'OS'] : ['Control'])
   }
 
   /** Subscribe to visibility changes; compatible with React's useSyncExternalStore. */
@@ -44,6 +46,18 @@ export class ModifierReveal {
   /** Server snapshot: hints are not shown without a live keyboard. */
   readonly getServerSnapshot = (): boolean => false
 
+  private update(next: boolean): void {
+    if (next === this.active) return
+    this.active = next
+    for (const listener of [...this.listeners]) listener()
+  }
+
+  private reset(): void {
+    this.held.clear()
+    this.fallback = false
+    this.update(false)
+  }
+
   /**
    * Start observing modifier keys on a window.
    *
@@ -52,32 +66,41 @@ export class ModifierReveal {
    */
   attach(target: Window): () => void {
     this.detach?.()
-    const update = (next: boolean): void => {
-      if (next === this.active) return
-      this.active = next
-      for (const listener of [...this.listeners]) listener()
-    }
-    const sync = (): void => update(this.held.size > 0 || this.fallback)
-    const clear = (): void => {
-      this.held.clear()
-      this.fallback = false
-      update(false)
-    }
+    const sync = (): void => this.update(this.held.size > 0 || this.fallback)
+    const clear = (): void => this.reset()
+    const isPrimaryKey = (event: KeyboardEvent): boolean =>
+      this.codes.has(event.code) || this.keys.has(event.key)
     const onKeyDown = (event: KeyboardEvent): void => {
-      const isModifier = this.codes.has(event.code)
       const isDown = event[this.property] === true
-      if (isModifier && isDown) this.held.add(event.code)
-      if (isDown && !isModifier) this.fallback = true
+      if (!isDown) {
+        // A key event that reports the primary modifier up also repairs state
+        // left behind by a missed keyup (for example across a native view switch).
+        clear()
+        return
+      }
+      if (isPrimaryKey(event)) this.held.add(event.code || event.key)
+      else this.fallback = true
       sync()
     }
     const onKeyUp = (event: KeyboardEvent): void => {
-      if (this.codes.has(event.code)) {
-        this.held.delete(event.code)
-        this.fallback = false
-      } else if (event[this.property] !== true) {
+      if (event[this.property] !== true) {
+        // Trust the reported modifier state rather than the physical code: the
+        // keyup that arrives after Electron switches panels may have no code.
+        clear()
+        return
+      }
+      if (isPrimaryKey(event)) {
+        const id = event.code || event.key
+        if (!this.held.delete(id)) this.held.clear()
         this.fallback = false
       }
       sync()
+    }
+    const onPointer = (event: MouseEvent): void => {
+      // Some native panel transitions move focus into another frame before the
+      // modifier keyup, so the page never sees that keyup. Pointer activity in
+      // this window still exposes the real modifier state and releases stale hints.
+      if (this.active && event[this.property] !== true) clear()
     }
     const onBlur = (): void => clear()
     const onVisibility = (): void => {
@@ -85,11 +108,15 @@ export class ModifierReveal {
     }
     target.addEventListener('keydown', onKeyDown, true)
     target.addEventListener('keyup', onKeyUp, true)
+    target.addEventListener('pointerdown', onPointer, true)
+    target.addEventListener('pointermove', onPointer, true)
     target.addEventListener('blur', onBlur)
     target.document?.addEventListener('visibilitychange', onVisibility)
     this.detach = () => {
       target.removeEventListener('keydown', onKeyDown, true)
       target.removeEventListener('keyup', onKeyUp, true)
+      target.removeEventListener('pointerdown', onPointer, true)
+      target.removeEventListener('pointermove', onPointer, true)
       target.removeEventListener('blur', onBlur)
       target.document?.removeEventListener('visibilitychange', onVisibility)
       this.detach = null
