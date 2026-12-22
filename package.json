@@ -1,6 +1,6 @@
 {
   "name": "dsh-better-shortcut",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Better keyboard shortcuts for DeepSeek Harness, starting with number-key switching between visible sidebar conversations.",
   "keywords": [
     "dsh",
