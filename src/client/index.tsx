@@ -192,7 +192,10 @@ export function apply(ctx: Context): void {
           const primary = ctx.shortcuts.platform === 'macos' ? gesture.meta : gesture.control
           const secondary = ctx.shortcuts.platform === 'macos' ? gesture.control : gesture.meta
           if (!primary || secondary) return
-          const match = /^Digit([1-9])$/u.exec(gesture.code)
+          // `registerFixed` only accepts top-row `DigitN` bindings, but DSH's DOM
+          // input layer reports the numeric keypad as `Numpad1`–`Numpad9`. Treat
+          // both physical digit keys as the same slot so Command/Ctrl+numpad works.
+          const match = /^(?:Digit|Numpad)([1-9])$/u.exec(gesture.code)
           if (match === null) return
           const position = Number(match[1])
           if (position < 1 || position > MAX_SWITCH_SLOTS) return
