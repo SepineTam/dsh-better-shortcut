@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.0.2...v1.0.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **client:** accept numeric keypad digits for quick switch ([31785ef](https://github.com/SepineTam/dsh-better-shortcut/commit/31785efbef743cb2d049303d2198cb6e975c977b))
+
 ## [1.0.2](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.0.1...v1.0.2) (2026-12-22)
 
 
