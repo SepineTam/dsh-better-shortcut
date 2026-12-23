@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-18 -18 100 100"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Better Shortcut</title>
+  <desc id="desc">A Command symbol with a lightning bolt in place of its lower-right loop.</desc>
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="5" y1="51" x2="58" y2="13">
+      <stop stop-color="#65B9ED"/>
+      <stop offset=".36" stop-color="#7E9DE6"/>
+      <stop offset=".72" stop-color="#9A8CDA"/>
+      <stop offset="1" stop-color="#796DC5"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="url(#ink)" stroke-width="6" stroke-linecap="round"
+        d="M30 40H14.5a9 9 0 1 0 9 9V14.5a9 9 0 1 0-9 9H49a9 9 0 1 0-9-9V30"/>
+  <path fill="url(#ink)" stroke="url(#ink)" stroke-width="2.5" stroke-linejoin="round"
+        d="M54 33.5 36.5 49.5H46L42 61 59.5 45H50Z"/>
+</svg>
