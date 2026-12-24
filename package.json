@@ -2,6 +2,7 @@
   "name": "dsh-better-shortcut",
   "version": "1.0.3",
   "description": "Better keyboard shortcuts for DeepSeek Harness, starting with number-key switching between visible sidebar conversations.",
+  "icon": "./icon.svg",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -35,6 +36,7 @@
   },
   "files": [
     "dist",
+    "icon.svg",
     "cordis.patch.yml"
   ],
   "scripts": {
