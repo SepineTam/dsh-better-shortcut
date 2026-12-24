@@ -82,14 +82,14 @@ Return to the normal DSH Desktop conversation workspace. The sidebar must show a
 1. Hold **Command (⌘)** on macOS or **Ctrl** on Windows/Linux, without pressing a number yet.
 2. Check that the sidebar shows both shortcut hints **1** and **2**. Note the two conversation titles, then release the modifier.
 3. Click the conversation that had hint **1**. Confirm that its title is displayed in the main conversation view.
-4. Without clicking another conversation, hold the modifier again. Check that the target still has hint **2** (numbering may change when rows move). Press only **2** while keeping the modifier down: **⌘2** on macOS or **Ctrl+2** on Windows/Linux.
-5. Look at the title in the main conversation view: it should change from conversation 1's title to conversation 2's title. Release the modifier; the hints should disappear.
+4. Hold the modifier again. Find the other conversation you noted and press the number **currently shown** beside it. For example, if the hint is **2**, press **⌘2** on macOS or **Ctrl+2** on Windows/Linux. If the hint has changed, use the new number.
+5. Confirm that the main view shows the target conversation's title. Release the modifier to hide the hints.
 
 !!! success "What proves the shortcut worked?"
-    The title in the main view changed from the first selected conversation to the second, without a mouse click, and the hints disappeared on release.
+    The shortcut opens the target conversation, and the hints disappear when you release the modifier.
 
-!!! note "Already on number 2?"
-    If conversation 2 is already displayed, pressing its own shortcut does not change the view. To test switching, start from a different conversation as instructed above. If you cannot see both hints, expand a group with more existing conversations and check the current numbering again.
+!!! note "Already on the target conversation?"
+    Open a different conversation first, then try the shortcut. If you cannot see both hints, expand a group with more existing conversations and check the current numbering again.
 
 ### Did it work?
 
@@ -98,7 +98,7 @@ Return to the normal DSH Desktop conversation workspace. The sidebar must show a
 | Installed | The package appears in Plugins |
 | Enabled | The plugin is on in the current DSH profile |
 | Reveal | Holding the modifier shows keyboard hints |
-| Switch | The main conversation title changes from the title of 1 to the title of 2 |
+| Switch | The title in the main view changes to the target conversation's title |
 | Release | The hints disappear when you let go |
 
 If all five are true, you're ready. Explore [Use Cases](use-case.md) next. If not, use the [FAQ](reference/faq.md) to find the failed step, rather than reinstalling everything.
