@@ -1,0 +1,143 @@
+site_name: dsh-better-shortcut
+site_description: Keyboard shortcuts that make everyday actions faster in DeepSeek Harness.
+site_url: https://sepinetam.github.io/dsh-better-shortcut/
+repo_url: https://github.com/SepineTam/dsh-better-shortcut/
+repo_name: SepineTam/dsh-better-shortcut
+edit_uri: edit/main/docs/
+strict: true
+
+exclude_docs: |
+  PRD.md
+  **/PRD.md
+  SPEC.md
+  **/SPEC.md
+  /AGENTS.md
+
+not_in_nav: |
+  **/guide/keycaps.md
+  **/reference/development.md
+  changelog.md
+  contributing.md
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    absolute_links: warn
+    unrecognized_links: warn
+    anchors: warn
+
+plugins:
+  - search
+  - social:
+      cards_layout_options:
+        font_family: Noto Sans SC
+  - i18n:
+      docs_structure: folder
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          name: English
+          default: true
+          build: true
+        - locale: zh
+          name: 简体中文
+          build: true
+          site_description: 为 DeepSeek Harness 补充常用的键盘快捷操作，让日常使用更顺手。
+          theme:
+            language: zh
+          nav_translations:
+            Home: 首页
+            Overview: 概览
+            Quick Start: 快速开始
+            Use Cases: 使用场景
+            Supported Shortcuts: 支持的快捷键
+            Usage Guidance: 使用指南
+            Switching Conversations: 会话切换
+            Platforms: 平台支持
+            How It Works: 实现原理
+            Architecture Overview: 架构总览
+            Visibility and Numbering: 可见性探测与编号
+            Shortcut Runtime: 快捷键运行时
+            Build and Release: 构建与发布
+            Reference & Development: 参考与开发
+            Shortcuts and Behavior Reference: 快捷键与行为参考
+            FAQ: 常见问题
+            Contributing: 贡献指南
+            Changelog: 变更日志
+
+theme:
+  name: material
+  language: en
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+    - search.share
+  palette:
+    - scheme: default
+      primary: black
+      accent: blue
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+nav:
+  - Home:
+      - Overview: index.md
+      - Quick Start: quick-start.md
+      - Use Cases: use-case.md
+      - Supported Shortcuts: supported-shortcuts.md
+  - Usage Guidance:
+      - Switching Conversations: guide/command-number.md
+      - Platforms: guide/platforms.md
+  - How It Works:
+      - Architecture Overview: technical/architecture.md
+      - Visibility and Numbering: technical/visibility-and-numbering.md
+      - Shortcut Runtime: technical/shortcut-runtime.md
+      - Build and Release: technical/build-and-release.md
+  - Reference & Development:
+      - Shortcuts and Behavior Reference: reference/shortcuts.md
+      - FAQ: reference/faq.md
+#      - Contributing: https://github.com/SepineTam/dsh-better-shortcut/blob/main/CONTRIBUTING.md
+      - Changelog: https://github.com/SepineTam/dsh-better-shortcut/blob/main/CHANGELOG.md
+
+extra:
+  generator: false
