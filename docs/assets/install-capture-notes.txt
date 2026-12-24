@@ -1,0 +1,7 @@
+Screenshots: install-01-plugins.png through install-06-running.png.
+Capture date: 2026-12-24.
+Environment: real DeepSeek Harness Web UI, Linux x86_64, DSH 0.3.0-rc.4.
+Installed npm package: dsh-better-shortcut 1.0.3 (resolved by package name, no explicit version).
+The screenshots show the actual Plugins page, package-name entry, checking, Installed dialog, enabled switch, and Running component status.
+DSH Desktop keyboard actions are described separately; these screenshots do not represent a Desktop shortcut test.
+No model credentials or user data were used in the test profile.
