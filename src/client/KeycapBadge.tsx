@@ -1,6 +1,6 @@
 /** Codex-style keycap hint overlaid above the sidebar session row. */
 import type { Shortcuts } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { type CSSProperties, useEffect, useRef, useSyncExternalStore } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { fixedKeycapAt, keycapAt } from './keycaps.js'
 import type { ModifierReveal } from './reveal.js'
@@ -18,8 +18,6 @@ export interface KeycapBadgeProps {
   readonly reveal: ModifierReveal
 }
 
-/** Height of the floating overlay strip; the pill is centered inside it. */
-const OVERLAY_HEIGHT = 24
 /** Horizontal inset matching the host's session-row padding. */
 const ROW_INSET = 8
 /** Above the sidebar (z-index 30) but below hover cards, menus and modals (100+). */
@@ -27,15 +25,18 @@ const OVERLAY_Z_INDEX = 35
 
 const HIDDEN_STYLE: CSSProperties = { display: 'none' }
 
-const OVERLAY_STYLE: CSSProperties = {
+const HINT_STYLE: CSSProperties = {
   position: 'fixed',
   zIndex: OVERLAY_Z_INDEX,
   display: 'inline-flex',
   alignItems: 'center',
-  justifyContent: 'flex-end',
+  justifyContent: 'center',
   boxSizing: 'border-box',
-  height: OVERLAY_HEIGHT,
-  paddingLeft: '36px',
+  height: '18px',
+  minWidth: '24px',
+  padding: '0 6px',
+  borderRadius: '6px',
+  backgroundColor: 'color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent)',
   color: 'var(--dsw-alias-label-secondary)',
   fontFamily: 'inherit',
   fontSize: '11px',
@@ -49,37 +50,8 @@ const OVERLAY_STYLE: CSSProperties = {
   visibility: 'hidden',
 }
 
-/**
- * Mask the row's trailing timestamp with frosted glass instead of an opaque
- * color. On macOS windowed mode the sidebar is translucent over window
- * vibrancy, so an opaque `--dsw-specific-sidebar-fill` overlay would leave a
- * visible bright rectangle; backdrop blur preserves the real backdrop.
- */
-const MASK_STYLE: CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  backdropFilter: 'blur(14px)',
-  WebkitBackdropFilter: 'blur(14px)',
-  maskImage: 'linear-gradient(to left, black 0%, black 62%, transparent 100%)',
-  WebkitMaskImage: 'linear-gradient(to left, black 0%, black 62%, transparent 100%)',
-  pointerEvents: 'none',
-}
-
-const PILL_STYLE: CSSProperties = {
-  position: 'relative',
-  display: 'inline-flex',
-  flex: 'none',
-  alignItems: 'center',
-  justifyContent: 'center',
-  boxSizing: 'border-box',
-  height: '18px',
-  minWidth: '24px',
-  padding: '0 6px',
-  borderRadius: '6px',
-  backgroundColor: 'color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent)',
-  color: 'var(--dsw-alias-label-secondary)',
-  boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent)',
-}
+/** Use a layout effect in the browser so the host timestamp is hidden before paint. */
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 /** Find the ancestors whose overflow clips the row (for example the sidebar scroller). */
 function clippingAncestors(row: Element): HTMLElement[] {
@@ -91,6 +63,13 @@ function clippingAncestors(row: Element): HTMLElement[] {
     if (clipsX || clipsY) clips.push(node)
   }
   return clips
+}
+
+/** The host row's trailing region (the flex child of the treeitem containing the anchor). */
+function trailingRegion(anchor: Element, row: Element): HTMLElement | null {
+  let node: HTMLElement | null = anchor instanceof HTMLElement ? anchor : null
+  while (node !== null && node.parentElement !== row) node = node.parentElement
+  return node
 }
 
 /**
@@ -130,7 +109,7 @@ export function positionHintOverlay(
     overlay.style.visibility = 'hidden'
     return
   }
-  const nextTop = `${Math.round(rect.top + (rect.height - OVERLAY_HEIGHT) / 2)}px`
+  const nextTop = `${Math.round(rect.top + (rect.height - 18) / 2)}px`
   const nextRight = `${Math.round(window.innerWidth - rect.right + ROW_INSET)}px`
   if (overlay.style.top !== nextTop) overlay.style.top = nextTop
   if (overlay.style.right !== nextRight) overlay.style.right = nextRight
@@ -147,12 +126,18 @@ export function positionHintOverlay(
  * show" would deadlock discovery. The visible hint itself is portaled into a
  * body-level fixed overlay so it never changes row layout or title truncation.
  *
+ * While hints are visible the host's trailing region is made invisible (but
+ * still laid out) so its timestamp does not show through the translucent pill.
+ * That keeps the overlay background transparent, matching both the opaque
+ * fullscreen sidebar and macOS windowed vibrancy. The original inline
+ * visibility is restored as soon as the modifier is released.
+ *
  * @param props - row identity and shared registry/service.
  * @returns a hidden anchor plus, while held, a floating overlay keycap.
  */
 export function KeycapBadge({ sessionId, registry, shortcuts, reveal }: KeycapBadgeProps) {
   const anchor = useRef<HTMLSpanElement | null>(null)
-  const overlay = useRef<HTMLSpanElement | null>(null)
+  const hint = useRef<HTMLSpanElement | null>(null)
   const snapshot = useSyncExternalStore(registry.subscribe, registry.getSnapshot, registry.getSnapshot)
   const revealed = useSyncExternalStore(reveal.subscribe, reveal.getSnapshot, reveal.getServerSnapshot)
 
@@ -172,15 +157,19 @@ export function KeycapBadge({ sessionId, registry, shortcuts, reveal }: KeycapBa
 
   const visible = keycap !== null && revealed
 
-  useEffect(() => {
+  useBrowserLayoutEffect(() => {
     if (!visible) return
     const anchorElement = anchor.current
-    const overlayElement = overlay.current
-    if (anchorElement === null || overlayElement === null) return
+    const hintElement = hint.current
+    if (anchorElement === null || hintElement === null) return
     const row = anchorElement.closest('[role="treeitem"]')
     const clips = row === null ? [] : clippingAncestors(row)
+    const region = row === null ? null : trailingRegion(anchorElement, row)
+    const previousVisibility = region?.style.getPropertyValue('visibility') ?? null
+    const previousPriority = region?.style.getPropertyPriority('visibility') ?? ''
+    if (region !== null) region.style.setProperty('visibility', 'hidden')
     const update = (): void => {
-      positionHintOverlay(overlayElement, anchorElement, clips)
+      positionHintOverlay(hintElement, anchorElement, clips)
     }
     update()
     let frame: number | undefined
@@ -193,6 +182,13 @@ export function KeycapBadge({ sessionId, registry, shortcuts, reveal }: KeycapBa
     }
     return () => {
       if (frame !== undefined) window.cancelAnimationFrame(frame)
+      if (region !== null) {
+        if (previousVisibility === null || previousVisibility === '') {
+          region.style.removeProperty('visibility')
+        } else {
+          region.style.setProperty('visibility', previousVisibility, previousPriority)
+        }
+      }
     }
   }, [visible])
 
@@ -201,14 +197,8 @@ export function KeycapBadge({ sessionId, registry, shortcuts, reveal }: KeycapBa
       <span ref={anchor} aria-hidden="true" style={HIDDEN_STYLE} />
       {visible && typeof document !== 'undefined'
         ? createPortal(
-            <span
-              ref={overlay}
-              aria-hidden="true"
-              data-better-shortcut-hint={sessionId}
-              style={OVERLAY_STYLE}
-            >
-              <span aria-hidden="true" style={MASK_STYLE} />
-              <span style={PILL_STYLE}>{keycap}</span>
+            <span ref={hint} aria-hidden="true" data-better-shortcut-hint={sessionId} style={HINT_STYLE}>
+              {keycap}
             </span>,
             document.body,
           )
