@@ -35,9 +35,7 @@ const OVERLAY_STYLE: CSSProperties = {
   justifyContent: 'flex-end',
   boxSizing: 'border-box',
   height: OVERLAY_HEIGHT,
-  paddingLeft: '32px',
-  background:
-    'linear-gradient(to left, var(--better-shortcut-mask, var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base, Canvas))) 0%, var(--better-shortcut-mask, var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base, Canvas))) 62%, transparent 100%)',
+  paddingLeft: '36px',
   color: 'var(--dsw-alias-label-secondary)',
   fontFamily: 'inherit',
   fontSize: '11px',
@@ -51,7 +49,24 @@ const OVERLAY_STYLE: CSSProperties = {
   visibility: 'hidden',
 }
 
+/**
+ * Mask the row's trailing timestamp with frosted glass instead of an opaque
+ * color. On macOS windowed mode the sidebar is translucent over window
+ * vibrancy, so an opaque `--dsw-specific-sidebar-fill` overlay would leave a
+ * visible bright rectangle; backdrop blur preserves the real backdrop.
+ */
+const MASK_STYLE: CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+  maskImage: 'linear-gradient(to left, black 0%, black 62%, transparent 100%)',
+  WebkitMaskImage: 'linear-gradient(to left, black 0%, black 62%, transparent 100%)',
+  pointerEvents: 'none',
+}
+
 const PILL_STYLE: CSSProperties = {
+  position: 'relative',
   display: 'inline-flex',
   flex: 'none',
   alignItems: 'center',
@@ -61,8 +76,7 @@ const PILL_STYLE: CSSProperties = {
   minWidth: '24px',
   padding: '0 6px',
   borderRadius: '6px',
-  backgroundColor:
-    'var(--dsw-alias-interactive-bg-hover-solid, var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base, Canvas)))',
+  backgroundColor: 'color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent)',
   color: 'var(--dsw-alias-label-secondary)',
   boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent)',
 }
@@ -118,14 +132,6 @@ export function positionHintOverlay(
   }
   const nextTop = `${Math.round(rect.top + (rect.height - OVERLAY_HEIGHT) / 2)}px`
   const nextRight = `${Math.round(window.innerWidth - rect.right + ROW_INSET)}px`
-  const activeMask =
-    'var(--dsw-alias-interactive-bg-hover-solid, var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base, Canvas)))'
-  const restingMask = 'var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base, Canvas))'
-  const mask =
-    row.getAttribute('aria-selected') === 'true' || row.matches(':hover') ? activeMask : restingMask
-  if (overlay.style.getPropertyValue('--better-shortcut-mask') !== mask) {
-    overlay.style.setProperty('--better-shortcut-mask', mask)
-  }
   if (overlay.style.top !== nextTop) overlay.style.top = nextTop
   if (overlay.style.right !== nextRight) overlay.style.right = nextRight
   if (overlay.style.visibility !== 'visible') overlay.style.visibility = 'visible'
@@ -201,6 +207,7 @@ export function KeycapBadge({ sessionId, registry, shortcuts, reveal }: KeycapBa
               data-better-shortcut-hint={sessionId}
               style={OVERLAY_STYLE}
             >
+              <span aria-hidden="true" style={MASK_STYLE} />
               <span style={PILL_STYLE}>{keycap}</span>
             </span>,
             document.body,
