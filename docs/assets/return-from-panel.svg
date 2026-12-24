@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" aria-label="Return to a conversation">
+<rect width="960" height="330" rx="14" fill="#f4f6f9"/>
+<g font-family="system-ui,sans-serif" fill="#162539">
+<text x="32" y="38" font-size="23" font-weight="700">Return to a conversation</text>
+<rect x="32" y="60" width="356" height="218" rx="12" fill="#fff" stroke="#cbd5e1"/>
+<text x="48" y="87" font-size="16" font-weight="700" fill="#475569">Other panel</text>
+<rect x="48" y="103" width="324" height="32" rx="6" fill="#f1f5f9"/>
+<text x="58" y="124" font-size="15">Data cleaning</text>
+<rect x="325" y="108" width="37" height="22" rx="5" fill="#e2e8f0"/>
+<text x="343.5" y="123" font-size="14" text-anchor="middle" font-weight="600">1</text>
+<rect x="48" y="141" width="324" height="32" rx="6" fill="#f1f5f9"/>
+<text x="58" y="162" font-size="15">Literature notes</text>
+<rect x="325" y="146" width="37" height="22" rx="5" fill="#e2e8f0"/>
+<text x="343.5" y="161" font-size="14" text-anchor="middle" font-weight="600">2</text>
+<text x="48" y="253" font-size="14" fill="#64748b">Current view:</text>
+<text x="152" y="253" font-size="15" font-weight="600">Plugins panel</text>
+<rect x="572" y="60" width="356" height="218" rx="12" fill="#fff" stroke="#cbd5e1"/>
+<text x="588" y="87" font-size="16" font-weight="700" fill="#475569">Conversation</text>
+<rect x="588" y="103" width="324" height="32" rx="6" fill="#dbeafe"/>
+<text x="598" y="124" font-size="15">Data cleaning</text>
+<rect x="865" y="108" width="37" height="22" rx="5" fill="#e2e8f0"/>
+<text x="883.5" y="123" font-size="14" text-anchor="middle" font-weight="600">1</text>
+<rect x="588" y="141" width="324" height="32" rx="6" fill="#f1f5f9"/>
+<text x="598" y="162" font-size="15">Literature notes</text>
+<rect x="865" y="146" width="37" height="22" rx="5" fill="#e2e8f0"/>
+<text x="883.5" y="161" font-size="14" text-anchor="middle" font-weight="600">2</text>
+<text x="588" y="253" font-size="14" fill="#64748b">Current view:</text>
+<text x="692" y="253" font-size="15" font-weight="600">Data cleaning</text>
+<text x="480" y="141" font-size="15" font-weight="700" text-anchor="middle" fill="#1d4ed8">⌘ / Ctrl + 1</text>
+<path d="M408 166 H552 m-10 -8 10 8 -10 8" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="307" font-size="12" fill="#64748b">Conceptual diagram · positions are recalculated from eligible rows</text>
+</g></svg>
