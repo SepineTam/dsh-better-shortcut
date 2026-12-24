@@ -1,5 +1,15 @@
 # FAQ
 
+## Why does pressing a number not change the conversation?
+
+Check these in order:
+
+1. **The requested position does not exist.** Hold the modifier again and check the hints. If you see only 1 and 2, pressing 9 cannot open a conversation. Expand a group or choose one of the available positions.
+2. **The target conversation is already open.** If the main view is showing the title beside hint 2, pressing ⌘2 or Ctrl+2 intentionally leaves it unchanged. Open conversation 1 first, then try the shortcut for 2 and check that the title changes. See [Quick Start](../quick-start.md).
+3. **A dialog is open.** Close the dialog before switching. A normal Plugins panel is different: when no dialog is open, the shortcut can bring your conversation back into the main view.
+
+If none of these applies, check that the plugin is enabled and the key binding is available on your [platform](../guide/platforms.md).
+
 ## Why do I not see numbers?
 
 Open the sidebar, expand a group containing non-blank conversations, and hold Command (macOS) or Ctrl (Windows/Linux). Confirm that the plugin is enabled and the running DSH version satisfies its declared compatibility range. Hints are hidden normally, when shortcut preferences are not ready, or when an editable binding is unbound or conflicts.
@@ -15,10 +25,6 @@ Numbers represent current positions, not session identities. Moving, folding or 
 ## Can I switch to the tenth conversation?
 
 No. Only slots 1–9 are registered. You can select the tenth row normally or change the sidebar arrangement.
-
-## Why does the shortcut not switch while a dialog is open?
-
-This is intentional. DSH keeps the dialog active rather than navigating to a conversation behind it. Close the dialog and try again.
 
 ## What if hints remain after releasing the modifier?
 

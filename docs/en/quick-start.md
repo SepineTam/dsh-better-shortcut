@@ -67,23 +67,6 @@ After the installation succeeds, use **Enable now** if the installer offers it. 
 !!! success "Check before continuing"
     The plugin appears in your installed list, and its enable switch is on. If the switch remains off, the plugin will not add shortcut hints to the sidebar.
 
-## Step 5: Try it in your workspace
-
-Return to your normal conversation workspace. The plugin does not create a button or a new conversation. It adds keyboard operations to the conversation rows you already have.
-
-1. Expand a group in the left sidebar that has at least two conversations with messages.
-2. Click one of those conversations to focus the DSH window.
-3. Hold down the appropriate modifier without pressing a number yet.
-    - **macOS:** hold Command (⌘).
-    - **Windows or Linux:** hold Control (Ctrl).
-4. Look at the conversation rows on the left. You should see shortcut hints beside eligible conversations, starting from the top.
-5. While holding the same key, press **2**. Then release both keys.
-
-Expected result: the conversation with the second hint opens in the main area. The hints disappear when you release the modifier.
-
-!!! note
-    Numbering represents the order of the rows, not their names. If you only see a hint for 1, there may be only one eligible conversation. Open or expand another existing conversation before testing 2.
-
 ### Verify that the plugin is running
 
 You can also click the name of the installed plugin to open its details. Look for **Components** and the green **Running** status. The version and source information are visible on this page as well.
@@ -92,6 +75,22 @@ You can also click the name of the installed plugin to open its details. Look fo
 
 *If the green status is present, the plugin component is running. If the enable switch is off, turn it on and return to your conversation sidebar.*
 
+## Step 5: Try your first conversation switch
+
+Return to the normal DSH Desktop conversation workspace. The sidebar must show at least two existing conversations with messages in expanded groups. For this test, use two conversations with different titles so you can see the change.
+
+1. Hold **Command (⌘)** on macOS or **Ctrl** on Windows/Linux, without pressing a number yet.
+2. Check that the sidebar shows both shortcut hints **1** and **2**. Note the two conversation titles, then release the modifier.
+3. Click the conversation that had hint **1**. Confirm that its title is displayed in the main conversation view.
+4. Without clicking another conversation, hold the modifier again. Check that the target still has hint **2** (numbering may change when rows move). Press only **2** while keeping the modifier down: **⌘2** on macOS or **Ctrl+2** on Windows/Linux.
+5. Look at the title in the main conversation view: it should change from conversation 1's title to conversation 2's title. Release the modifier; the hints should disappear.
+
+!!! success "What proves the shortcut worked?"
+    The title in the main view changed from the first selected conversation to the second, without a mouse click, and the hints disappeared on release.
+
+!!! note "Already on number 2?"
+    If conversation 2 is already displayed, pressing its own shortcut does not change the view. To test switching, start from a different conversation as instructed above. If you cannot see both hints, expand a group with more existing conversations and check the current numbering again.
+
 ### Did it work?
 
 | Check | What success looks like |
@@ -99,7 +98,7 @@ You can also click the name of the installed plugin to open its details. Look fo
 | Installed | The package appears in Plugins |
 | Enabled | The plugin is on in the current DSH profile |
 | Reveal | Holding the modifier shows keyboard hints |
-| Switch | Pressing the number opens its corresponding conversation |
+| Switch | The main conversation title changes from the title of 1 to the title of 2 |
 | Release | The hints disappear when you let go |
 
 If all five are true, you're ready. Explore [Use Cases](use-case.md) next. If not, use the [FAQ](reference/faq.md) to find the failed step, rather than reinstalling everything.

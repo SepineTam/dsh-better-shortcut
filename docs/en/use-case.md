@@ -1,40 +1,48 @@
 # Use Cases
 
-Examples below illustrate the position rules, not permanent shortcut assignments. The diagrams are explanatory illustrations, not screenshots of DSH Desktop.
+These three examples use the default DSH Desktop shortcuts: Command (⌘) on macOS and Ctrl on Windows/Linux. Read the current sidebar hints rather than memorizing a conversation's number.
 
-## Jump between two tasks
+## 1. Switch back and forth between two tasks
 
-You have two non-blank conversations, “Data cleaning” and “Literature notes”, in that order in an expanded sidebar.
+**Start:** two non-blank conversations, “Data cleaning” and “Literature notes”, appear in that order in an expanded sidebar. Data cleaning is open in the main conversation view.
 
-Hold the primary modifier, read the second hint, and press 2. Expected result: the main view displays Literature notes. Hold the modifier again and press 1 to return to Data cleaning.
+1. Hold Command or Ctrl and confirm that Data cleaning has hint 1 and Literature notes has hint 2.
+2. Press 2 while holding the modifier (**⌘2** or **Ctrl+2**), then release the keys.
+3. To return, hold the modifier again, check that Data cleaning still has hint 1, and press 1 (**⌘1** or **Ctrl+1**).
 
-![Illustration: pressing Command and slot 2 selects the second conversation](../assets/switch-two-tasks.svg)
+**Result:** the main title changes from Data cleaning to Literature notes and back. The hints disappear after releasing the modifier. Switching does not send a message or edit the existing conversations.
 
-## Work with folded groups
+![Illustration of switching between two conversations](../assets/switch-two-tasks.svg)
 
-A group contains “Data cleaning”; another contains Literature notes and “Draft”. Fold the first group, hold the primary modifier again, and read the new numbers. Expected result: Literature notes is slot 1 and Draft is slot 2, provided all three were eligible originally and the latter two remain laid out.
+*Illustration, not a Desktop screenshot: slot 2 opens Literature notes.*
 
-![Illustration: folding the first group changes the slot numbers](../assets/fold-and-rerank.svg)
+## 2. Recheck positions after folding a group
 
-## Return from another main panel
+**Start:** an expanded first group contains Data cleaning (slot 1). A second expanded group contains Literature notes (slot 2) and Draft (slot 3). All three are existing, eligible conversations. Literature notes is open.
 
-Keep an existing conversation in the sidebar, open another main panel such as Plugins, and hold the primary modifier. Press the number assigned to that conversation. Expected result: DSH returns to the selected conversation rather than leaving the other panel open. If a modal dialog is open instead, close it before switching.
+1. Hold Command or Ctrl and confirm the three positions, then release the modifier.
+2. Click the fold control of the first group to hide Data cleaning. Leave the second group expanded.
+3. Hold the modifier again. Confirm that Literature notes now has hint 1 and Draft has hint 2.
+4. Press 2 while holding the modifier (**⌘2** or **Ctrl+2**), then release.
 
-![Illustration: pressing the assigned shortcut returns to the conversation](../assets/return-from-panel.svg)
+**Result:** the hidden Data cleaning row no longer consumes a position. The hints are renumbered, and the main title changes from Literature notes to Draft. If the actual order differs, use the hints displayed after folding.
 
-See [Switching Conversations](guide/command-number.md) for eligibility and [FAQ](reference/faq.md) for troubleshooting.
+![Illustration of position changes when a group is folded](../assets/fold-and-rerank.svg)
 
-## Multiple research conversations: choose the target before pressing a number
+*Illustration, not a Desktop screenshot: folding the first group renumbers the remaining eligible rows.*
 
-Imagine your sidebar has “Regression”, “Literature”, “Methods”, and “Report”. You are reading the Regression conversation and want to see Methods without reaching for the mouse.
+## 3. Return to a conversation from the Plugins panel
 
-1. Hold the modifier and look for the hint next to Methods.
-2. If it reads 3, press 3 while holding the modifier. Do not count hidden groups yourself.
-3. Once Methods appears, release the modifier and continue typing or reading there.
-4. Later, reveal the hints again before returning to Regression.
+**Start:** Data cleaning is open, and its row has hint 1. The sidebar remains expanded and the conversation is not archived.
 
-The main conversation changes, but this operation doesn't send a prompt or edit any messages in the sessions. You can continue switching between the separate conversations.
+1. Open **Plugins** from the main navigation. Confirm that the main area displays the Plugins panel, and close any open dialog.
+2. Hold Command or Ctrl and read the hint beside Data cleaning.
+3. If the hint is still 1, press **⌘1** or **Ctrl+1**. Release the modifier.
 
-## When a number does nothing
+**Result:** the Plugins panel gives way to the Data cleaning conversation, and its title appears in the main view. This works even when Data cleaning was the conversation open before you entered Plugins.
 
-If you press Ctrl/Command + 9 with only two eligible conversations, there is no ninth target. Go back to the sidebar and hold the modifier again: the hints tell you which numbers are currently available. If a dialog is open, close it first. This is not an installation failure; it means the current shortcut does not have an eligible target.
+![Illustration of returning to a conversation from another main panel](../assets/return-from-panel.svg)
+
+*Illustration, not a Desktop screenshot: the slot shortcut restores the conversation view.*
+
+See [Switching Conversations](guide/command-number.md) for eligibility and [FAQ](reference/faq.md) if a shortcut does not change the view.

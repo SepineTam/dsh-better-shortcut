@@ -1,40 +1,48 @@
 # 使用场景
 
-下面的例子说明位置编号规则，并非永久绑定会话。配图为操作示意图，而非 DSH Desktop 实机截图。
+以下三个场景使用 DSH Desktop 默认快捷键：macOS 为 Command（⌘），Windows/Linux 为 Ctrl。以侧栏当前显示的提示为准，不必记住某个会话的固定编号。
 
-## 在两个任务之间切换
+## 1. 在两个任务之间来回切换
 
-展开的侧栏分组中按顺序显示两个非空白会话：“Data cleaning（数据清洗）” 与 “Literature notes（文献笔记）”。
+**起始界面：**侧栏的展开分组中，按顺序显示两个非空白会话：Data cleaning（数据清洗）和 Literature notes（文献笔记）。主界面已打开 Data cleaning。
 
-按住主修饰键，找到第二个提示，再按数字 2。预期结果：主界面显示 Literature notes。再次按住修饰键并按 1，可返回 Data cleaning。
+1. 按住 Command 或 Ctrl，确认 Data cleaning 旁是提示 1，Literature notes 旁是提示 2。
+2. 保持修饰键按下并按数字 2（**⌘2** 或 **Ctrl+2**），然后松开。
+3. 需要返回时，再次按住修饰键，确认 Data cleaning 仍是编号 1，按数字 1（**⌘1** 或 **Ctrl+1**）。
 
-![示意图：按下 Command 和数字 2，进入第二个会话](../assets/switch-two-tasks.svg)
+**预期结果：**主界面标题从 Data cleaning 变为 Literature notes，再返回 Data cleaning。松开修饰键后提示消失。切换不会发送消息，也不会改写原有会话。
 
-## 在分组折叠后切换
+![两个会话之间切换的示意图](../assets/switch-two-tasks.svg)
 
-第一个分组中有 Data cleaning；另一个分组中有 Literature notes 和 Draft（草稿）。折叠第一个分组，再按住主修饰键查看新编号。假设三个会话原本都符合条件且后两个仍在布局中，预期结果是 Literature notes 变为编号 1，Draft 变为编号 2。
+*示意图（非 Desktop 实机截图）：编号 2 打开 Literature notes。*
 
-![示意图：折叠第一个分组后重新编号](../assets/fold-and-rerank.svg)
+## 2. 折叠分组后重新确认编号
 
-## 从其他主面板返回会话
+**起始界面：**第一个展开的分组中有 Data cleaning（编号 1）；第二个展开分组中有 Literature notes（编号 2）和 Draft（草稿，编号 3）。三个都是已有且符合条件的会话，主界面打开 Literature notes。
 
-保留侧栏中的已有会话，打开插件等其他主面板，并按住主修饰键，再按目标会话对应的数字。预期结果：DSH 返回所选会话，而非停留在主面板中。如果打开的是模态对话框，先关闭对话框再切换。
+1. 按住 Command 或 Ctrl，确认三个编号，然后松开修饰键。
+2. 点击第一个分组的折叠按钮，隐藏 Data cleaning，保持第二个分组展开。
+3. 再次按住修饰键，确认 Literature notes 现在提示 1，Draft 提示 2。
+4. 保持修饰键按下并按数字 2（**⌘2** 或 **Ctrl+2**），然后松开。
 
-![示意图：按下对应快捷键返回会话](../assets/return-from-panel.svg)
+**预期结果：**折叠后的 Data cleaning 不再占用位置，剩余会话重新编号；主界面标题从 Literature notes 变为 Draft。如果实际顺序不同，以折叠后显示的提示为准。
 
-编号资格见[会话切换](guide/command-number.md)，遇到问题时查看[常见问题](reference/faq.md)。
+![折叠分组后重新编号的示意图](../assets/fold-and-rerank.svg)
 
-## 多个研究任务：先看提示，再选择会话
+*示意图（非 Desktop 实机截图）：折叠第一个分组后，剩余符合条件的会话重新编号。*
 
-假设侧栏有 Regression（回归分析）、Literature（文献）、Methods（研究方法）和 Report（报告）四个会话。你正在阅读 Regression，想在不碰鼠标的情况下打开 Methods。
+## 3. 从插件面板返回会话
 
-1. 按住修饰键，查看 Methods 会话旁的提示。
-2. 如果提示为 3，就保持修饰键按下并按 3。不要自行计算折叠分组中的行。
-3. Methods 出现在主界面后松开修饰键，就可以继续阅读或者输入。
-4. 之后想回 Regression，再次显示提示，按它当前对应的数字。
+**起始界面：**主界面已打开 Data cleaning，其会话行提示编号 1；侧栏保持展开，会话没有归档。
 
-切换改变的是当前显示的会话，不会发送提示词，也不会改写会话中的消息。不同任务可继续在不同会话中进行。
+1. 点击主导航中的**插件（Plugins）**，确认主区域显示插件面板。如果有对话框打开，先关闭。
+2. 按住 Command 或 Ctrl，查看 Data cleaning 旁的快捷键提示。
+3. 如果它仍提示 1，按 **⌘1** 或 **Ctrl+1**，然后松开修饰键。
 
-## 按数字后没有任何反应
+**预期结果：**插件面板退出，主界面回到 Data cleaning 并显示其会话标题。即使进入插件面板前打开的也是 Data cleaning，也可以通过快捷键返回。
 
-如果目前只有两个符合条件的会话，按 Ctrl/Command + 9 不会打开任何会话，因为不存在编号 9。回到侧栏重新按住修饰键，看一下当前可用的编号。若有对话框打开，则先关闭。并非每次没有切换都是安装失败，也可能只是没有符合条件的目标会话。
+![从其他主面板返回会话的示意图](../assets/return-from-panel.svg)
+
+*示意图（非 Desktop 实机截图）：按对应快捷键恢复会话界面。*
+
+编号规则见[会话切换](guide/command-number.md)，快捷键未改变界面时查看[常见问题](reference/faq.md)。
