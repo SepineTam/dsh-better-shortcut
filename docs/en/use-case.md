@@ -23,3 +23,18 @@ Keep an existing conversation in the sidebar, open another main panel such as Pl
 ![Illustration: pressing the assigned shortcut returns to the conversation](../assets/return-from-panel.svg)
 
 See [Switching Conversations](guide/command-number.md) for eligibility and [FAQ](reference/faq.md) for troubleshooting.
+
+## Multiple research conversations: choose the target before pressing a number
+
+Imagine your sidebar has “Regression”, “Literature”, “Methods”, and “Report”. You are reading the Regression conversation and want to see Methods without reaching for the mouse.
+
+1. Hold the modifier and look for the hint next to Methods.
+2. If it reads 3, press 3 while holding the modifier. Do not count hidden groups yourself.
+3. Once Methods appears, release the modifier and continue typing or reading there.
+4. Later, reveal the hints again before returning to Regression.
+
+The main conversation changes, but this operation doesn't send a prompt or edit any messages in the sessions. You can continue switching between the separate conversations.
+
+## When a number does nothing
+
+If you press Ctrl/Command + 9 with only two eligible conversations, there is no ninth target. Go back to the sidebar and hold the modifier again: the hints tell you which numbers are currently available. If a dialog is open, close it first. This is not an installation failure; it means the current shortcut does not have an eligible target.

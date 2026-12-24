@@ -3,9 +3,10 @@
 | Action | macOS Desktop | Windows Desktop | Linux Desktop | Web | When active |
 | --- | --- | --- | --- | --- | --- |
 | Reveal hints | Hold Command | Hold Ctrl | Hold Ctrl | Hold platform primary modifier | Eligible rows with usable bindings |
-| Switch to slot 1–9 | Command + 1–9 | Ctrl + 1–9 | Ctrl + 1–9 | No default | Slot exists; no modal dialog |
-| Switch using keypad 1–9 | Command + keypad 1–9 | Ctrl + keypad 1–9 | Not specified | Not specified | Fixed Desktop handler in 1.0.3 |
+| Switch to conversation 1–9 | Command + 1–9 | Ctrl + 1–9 | Ctrl + 1–9 | No default | Target slot exists; no dialog |
 | Hide hints | Release Command | Release Ctrl | Release Ctrl | Release primary modifier | Hints are revealed |
+
+The top-row and numeric-keypad digits represent the same switching action on macOS and Windows Desktop. Linux uses the regular host shortcut binding; keypad equivalence is not asserted there.
 
 These are defaults, not additional bindings for arbitrary DSH actions. Slot 0 is not assigned. The plugin does not add shortcuts for new conversations, archiving, or closing tabs.
 

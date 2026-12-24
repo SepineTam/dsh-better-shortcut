@@ -2,7 +2,7 @@
 
 ## Two registration paths
 
-On Desktop macOS/Windows, the plugin registers fixed catalog entries and observes fixed input directly. This avoids native Electron chord interception losing modifier keyup events (the 1.0.2 fix). The handler accepts only clean keydown events with exactly the platform primary modifier and a physical `Digit1`–`Digit9` or `Numpad1`–`Numpad9` code (keypad support since 1.0.3).
+On Desktop macOS/Windows, the plugin registers fixed catalog entries and observes fixed input directly. This avoids native Electron chord interception losing modifier keyup events. The handler accepts only clean keydown events with exactly the platform primary modifier and a physical `Digit1`–`Digit9` or `Numpad1`–`Numpad9` code.
 
 On other runtimes the plugin registers ordinary commands with regions `page` and `editable`, no modals, and desktop-specific defaults. Web intentionally has no default. The resolver provides a localized blocked reason when a dialog is open or the slot does not exist. Stable IDs use `better-shortcut.switch.slot-N` because each dotted segment in the native bridge must begin with a letter.
 

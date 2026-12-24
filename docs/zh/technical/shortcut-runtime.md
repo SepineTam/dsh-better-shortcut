@@ -2,7 +2,7 @@
 
 ## 两种注册路径
 
-macOS/Windows Desktop 注册固定快捷键目录项，并直接观察固定输入。这样可避免 Electron 原生组合键拦截导致修饰键 keyup 遗失（1.0.2 修复）。处理器只接受干净的 keydown：恰好按下平台主修饰键，物理键码为 `Digit1`–`Digit9` 或 `Numpad1`–`Numpad9`（小键盘支持于 1.0.3 加入）。
+macOS/Windows Desktop 注册固定快捷键目录项，并直接观察固定输入。这样可避免 Electron 原生组合键拦截导致修饰键 keyup 遗失。处理器只接受干净的 keydown：恰好按下平台主修饰键，物理键码为 `Digit1`–`Digit9` 或 `Numpad1`–`Numpad9`。
 
 其他运行环境注册普通命令，生效区域为 `page` 和 `editable`，不允许模态对话框，默认键位仅提供给 Desktop。Web 有意不提供默认绑定。对话框打开或目标位置不存在时，解析器返回本地化阻止原因。命令 ID 使用 `better-shortcut.switch.slot-N`，因为原生桥接层要求每个点分隔的字段以字母开头。
 

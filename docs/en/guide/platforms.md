@@ -9,7 +9,7 @@ The default shortcut uses the primary modifier plus digits 1–9. Behavior depen
 | Linux Desktop | Control | Ctrl + 1–9 | Host shortcut catalog |
 | Web browser | Command on macOS; Control elsewhere | None | Bind through the host if an allowed binding is available |
 
-macOS and Windows Desktop use fixed shortcuts to avoid native keyboard interception leaving the hints stuck. Both top-row digits and numeric keypad 1–9 are recognized by this fixed handler in 1.0.3.
+macOS and Windows Desktop use fixed shortcuts to avoid native keyboard interception leaving the hints stuck. Both top-row digits and numeric keypad 1–9 are recognized by this fixed handler.
 
 Linux Desktop uses the host's ordinary shortcut commands, with top-row digit defaults. Do not assume keypad equivalence on Linux or Web.
 

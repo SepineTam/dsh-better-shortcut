@@ -16,3 +16,7 @@ A row must be laid out in the sidebar and correspond to a known non-blank, non-a
 If no row occupies a slot, nothing opens. An open dialog blocks switching. Pressing the slot for the already displayed conversation does not reload it; pressing it from another main panel returns to the conversation.
 
 See [platform support](platforms.md) for differences, including which shortcuts can be customized.
+
+## Next steps
+
+Learn [how to read and reveal keycap hints](keycaps.md), then check [real-world workflows](../use-case.md) for more switching examples.

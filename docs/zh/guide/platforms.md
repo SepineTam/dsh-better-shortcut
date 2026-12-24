@@ -9,7 +9,7 @@
 | Linux Desktop | Control | Ctrl + 1–9 | 由宿主快捷键目录管理 |
 | Web 浏览器 | macOS 为 Command，其他平台为 Control | 无 | 宿主允许时可设置 |
 
-macOS 和 Windows Desktop 使用固定快捷键，避免原生键盘拦截导致提示无法隐藏。1.0.3 的固定键位处理器同时支持主键盘数字 1–9 与数字小键盘 1–9。
+macOS 和 Windows Desktop 使用固定快捷键，避免原生键盘拦截导致提示无法隐藏。固定键位处理器同时支持主键盘数字 1–9 与数字小键盘 1–9。
 
 Linux Desktop 使用宿主普通快捷键命令，默认绑定主键盘数字；不能据此推断 Linux 或 Web 也支持小键盘等价操作。
 

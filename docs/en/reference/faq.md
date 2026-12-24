@@ -22,8 +22,30 @@ This is intentional. DSH keeps the dialog active rather than navigating to a con
 
 ## What if hints remain after releasing the modifier?
 
-Release the key, move the pointer inside DSH or switch focus away and back. The modifier observer clears stale state on appropriate key or pointer events, blur and document hiding. Upgrade to at least 1.0.2 for the native chord keyup fix; 1.0.3 adds keypad handling.
+Release the key, move the pointer inside DSH or switch focus away and back. The modifier observer clears stale state on appropriate key or pointer events, blur and document hiding. Check for plugin updates, which may include fixes for modifier release and keypad handling. See the [changelog](https://github.com/SepineTam/dsh-better-shortcut/blob/main/CHANGELOG.md).
 
 ## How do I report a problem?
 
 Open a [GitHub issue](https://github.com/SepineTam/dsh-better-shortcut/issues). Include the DSH and plugin versions, OS, Desktop/Web runtime, keyboard layout, exact keys, sidebar state, and a screenshot or short recording with private conversation titles removed.
+
+## I cannot find the package. Where do I search?
+
+Open DSH's Plugins page, select Add plugin, and enter the full package name `dsh-better-shortcut` in the package name/address field. It does not belong in DSH's conversation search. If you use Discover instead, it will only search the indexes you have added, so a missing Discover result does not mean that the npm package is unavailable.
+
+## Installation failed. What should I check first?
+
+Use the error shown by DSH's installer to decide what to try:
+
+| Installer message or symptom | Next action |
+| --- | --- |
+| Package unavailable / not found | Check spelling and whether your selected npm registry can access the package. Try DSH's official npm source. |
+| Network disconnect or timeout | Reconnect the network and use a reachable registry in DSH's installer. |
+| Incompatible DSH version | Check your DSH version against the plugin's current [npm package metadata](https://www.npmjs.com/package/dsh-better-shortcut). Choose a compatible version or update DSH. |
+| Installed but not working | First verify that the bundle is enabled in the same profile used by the current window. |
+| Plugin enabled, no hints | Verify Desktop vs Web, open the sidebar, expand groups and hold the correct modifier. |
+
+If the package has been installed but not enabled, enabling it is enough; you do not need to reinstall it.
+
+## How can I temporarily stop using the shortcuts?
+
+Return to Plugins and turn off the dsh-better-shortcut bundle. Check that you can no longer reveal its hints by holding the modifier. Your existing conversations belong to DSH, not this plugin, and the plugin does not delete them when disabled. Re-enable the bundle when you want to use the shortcuts again.
