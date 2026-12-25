@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.0](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.0.3...v1.1.0) (2026-12-25)
+
+
+### Features
+
+* **icon:** add plugin icon ([cfeb8ed](https://github.com/SepineTam/dsh-better-shortcut/commit/cfeb8ed5cc74f321234b0c5b85b8bb36a331a183))
+
+
+### Bug Fixes
+
+* **client:** blend hint overlay with translucent macOS sidebar ([04a5459](https://github.com/SepineTam/dsh-better-shortcut/commit/04a5459eaf5c659e74cf72c992a67ebe9db7c7d3))
+* **client:** hide host row trailing metadata behind hint overlay ([020257a](https://github.com/SepineTam/dsh-better-shortcut/commit/020257a4d3b06545c7e896b1b089e2326b92f483))
+* **client:** overlay keycap hints without changing row layout ([2b30803](https://github.com/SepineTam/dsh-better-shortcut/commit/2b3080390553e51ea2f6eb9753089613f252afa1))
+* **docs:** support MkDocs 1.5.3 in strict builds ([622f5e7](https://github.com/SepineTam/dsh-better-shortcut/commit/622f5e72d7675268ee44c399253d5f86dab6cd67))
+
 ## [1.0.3](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.0.2...v1.0.3) (2026-12-22)
 
 
