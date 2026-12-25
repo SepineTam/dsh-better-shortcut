@@ -20,6 +20,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { installExport } from './export.js'
 import { installFind } from './find.js'
 import { KeycapBadge } from './KeycapBadge.js'
 import { defaultBindingFor, desktopDefaults, switchCommandId } from './keycaps.js'
@@ -53,6 +54,7 @@ export function apply(ctx: Context): void {
   }, 'dsh-better-shortcut: locale')
   const t = ctx.locale.bind(NS)
   installFind(ctx)
+  installExport(ctx)
 
   const isVisibleConversation = (id: string): boolean => {
     const archived = ctx.workspaces.list.getSnapshot().archivedSessionIds as readonly string[]

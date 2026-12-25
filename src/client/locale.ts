@@ -4,6 +4,8 @@ export const NS = 'better-shortcut'
 /** Built-in dictionaries; unsupported locales fall back through the host chain. */
 export const LOCALE_DICTIONARIES = {
   zh: {
+    'export.error': '无法导出当前对话日志。请重试。',
+    'export.label': '导出当前对话日志 (ZIP)',
     'find.label': '搜索当前对话',
     'find.previous': '上一个匹配',
     'find.next': '下一个匹配',
@@ -17,6 +19,8 @@ export const LOCALE_DICTIONARIES = {
     'blocked.noTarget': '当前没有第 {n} 个可见对话',
   },
   en: {
+    'export.error': 'Could not export the current conversation log. Please try again.',
+    'export.label': 'Export current conversation log (ZIP)',
     'find.label': 'Find in conversation',
     'find.previous': 'Previous match',
     'find.next': 'Next match',
