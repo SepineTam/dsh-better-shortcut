@@ -46,7 +46,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:find": "node tests/find-browser.mjs"
   },
   "engines": {
     "dsh": "^0.3.0-rc.4",
@@ -61,6 +62,7 @@
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-shortcuts",
+        "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-ui-workspace"
@@ -74,6 +76,7 @@
     "@deepseek-ai/dsh-api-workspace-controller": "0.3.0-rc.4",
     "@deepseek-ai/dsh-client-locale": "0.3.0-rc.4",
     "@deepseek-ai/dsh-client-shortcuts": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.3.0-rc.4",
     "@deepseek-ai/dsh-client-ui-layout": "0.3.0-rc.4",
     "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.4",
     "@deepseek-ai/dsh-client-ui-session": "0.3.0-rc.4",
@@ -85,6 +88,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
+    "playwright": "1.62.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "7.1.2"
