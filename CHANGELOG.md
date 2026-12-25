@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.1.0...v1.2.0) (2026-12-25)
+
+
+### Features
+
+* add in-conversation find shortcut ([c79d351](https://github.com/SepineTam/dsh-better-shortcut/commit/c79d3513049ea604c9017a42beb7c006008776b3))
+* **client:** add shortcut to export the current conversation ([9508290](https://github.com/SepineTam/dsh-better-shortcut/commit/95082904acae4bf8e860ba215c3df47b2e074f4f))
+
 ## [1.1.0](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.0.3...v1.1.0) (2026-12-25)
 
 
