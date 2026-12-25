@@ -4,11 +4,27 @@ export const NS = 'better-shortcut'
 /** Built-in dictionaries; unsupported locales fall back through the host chain. */
 export const LOCALE_DICTIONARIES = {
   zh: {
+    'find.label': '搜索当前对话',
+    'find.previous': '上一个匹配',
+    'find.next': '下一个匹配',
+    'find.close': '关闭搜索',
+    'find.other': '其他匹配',
+    'find.current': '当前匹配',
+    'find.loading': '正在加载对话历史',
+    'find.partial': '历史加载未完成，显示已加载的匹配',
     'command.label': '切换到第 {n} 个可见对话',
     'blocked.modal': '对话框打开时不切换对话',
     'blocked.noTarget': '当前没有第 {n} 个可见对话',
   },
   en: {
+    'find.label': 'Find in conversation',
+    'find.previous': 'Previous match',
+    'find.next': 'Next match',
+    'find.close': 'Close search',
+    'find.other': 'Other matches',
+    'find.current': 'Current match',
+    'find.loading': 'Loading conversation history',
+    'find.partial': 'History loading incomplete; showing loaded matches',
     'command.label': 'Switch to visible conversation {n}',
     'blocked.modal': 'Conversation switching is unavailable while a dialog is open',
     'blocked.noTarget': 'No visible conversation at position {n}',
