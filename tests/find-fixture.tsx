@@ -1,8 +1,10 @@
 /** Fixture exercises the real plugin registration and DOM rendering against the public DSH API shape. */
+import type { Context } from '@deepseek-ai/cordis'
 import { createRoot } from 'react-dom/client'
 import { installFind } from '../src/client/find'
-import { LOCALE_DICTIONARIES } from '../src/client/locale'
 import { findRanges } from '../src/client/find-ranges'
+import { LOCALE_DICTIONARIES } from '../src/client/locale'
+import { installTypeToFocus } from '../src/client/type-to-focus'
 
 const fixedListeners = new Set<(input: unknown) => void>()
 let component: React.ComponentType<any>
@@ -38,10 +40,22 @@ const host = {
       return () => {}
     },
   },
+  conversation: {
+    input: {
+      for: (scope: string) => ({
+        state: { getSnapshot: () => ({ phase: 'plain' }) },
+        focus: () => {
+          if (sessionId !== scope) throw new Error('Wrong session')
+          document.querySelector<HTMLElement>('[data-composer-input]')?.focus()
+        },
+      }),
+    },
+  },
   sessions: {
     binding: (id: string) =>
       id === 'a'
         ? {
+            ctx: id,
             eventSource: { getSnapshot: () => ({ entries: [{ seq }] }) },
             session: {
               getSnapshot: () => ({ hasMore: older, historyLoadStatus: loading ? 'loading' : 'idle' }),
@@ -63,6 +77,7 @@ const host = {
           }
         : {
             session: { getSnapshot: () => ({ hasMore: false, historyLoadStatus: 'idle' }) },
+            ctx: id,
             eventSource: { getSnapshot: () => ({ entries: [] }) },
           },
   },
@@ -76,7 +91,9 @@ const host = {
     },
   },
 }
-installFind(host as any)
+const context = host as unknown as Context
+installFind(context)
+installTypeToFocus(context)
 const root = createRoot(document.getElementById('header')!)
 function render(id: string) {
   sessionId = id
