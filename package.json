@@ -50,7 +50,7 @@
     "test:find": "node tests/find-browser.mjs"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.4",
+    "dsh": ">=0.3.0-rc.1",
     "node": ">=24"
   },
   "dsh": {
