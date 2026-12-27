@@ -22,6 +22,8 @@ const CONTROL = [
   '[role="slider"]',
   '[role="tree"]',
   '[role="grid"]',
+  '[data-chat-aside]',
+  '[data-sidebar-right-panel]',
   '[data-composer-seat]',
   '[data-composer-overlay]',
   '.xterm',
@@ -109,6 +111,8 @@ export function installTypeToFocus(ctx: Context): void {
           !window.getSelection()?.isCollapsed
         )
           return
+        // Other views (e.g. Trace) share the session and the composer.
+        if (body.dataset.contentPhase !== 'hero' && !body.querySelector('[data-chat-flow]')) return
         if (document.querySelector(OVERLAY)) return
         const editor = body.querySelector<HTMLElement>('[data-composer-seat] [data-composer-input]')
         if (
