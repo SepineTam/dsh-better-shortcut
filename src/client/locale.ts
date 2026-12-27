@@ -4,6 +4,16 @@ export const NS = 'better-shortcut'
 /** Built-in dictionaries; unsupported locales fall back through the host chain. */
 export const LOCALE_DICTIONARIES = {
   zh: {
+    'settings.shortcuts': '快捷键',
+    'settings.sessionSwitch': '按数字切换会话并显示编号提示',
+    'settings.conversationFind': '查找当前对话',
+    'settings.conversationExport': '导出当前对话日志',
+    'settings.inputBehavior': '输入行为',
+    'settings.typeToFocus': '在对话区打字时自动回到输入框',
+    'settings.loading': '正在读取设置…',
+    'settings.unavailable': '暂时无法读取设置，请重新打开插件页面。',
+    'settings.readOnly': '当前配置只读。',
+    'settings.failed': '未能确认保存结果，请重新打开插件页面核对。',
     'export.error': '无法导出当前对话日志。请重试。',
     'export.label': '导出当前对话日志 (ZIP)',
     'find.label': '搜索当前对话',
@@ -19,6 +29,16 @@ export const LOCALE_DICTIONARIES = {
     'blocked.noTarget': '当前没有第 {n} 个可见对话',
   },
   en: {
+    'settings.shortcuts': 'Shortcuts',
+    'settings.sessionSwitch': 'Switch conversations by number and show key hints',
+    'settings.conversationFind': 'Find in conversation',
+    'settings.conversationExport': 'Export conversation log',
+    'settings.inputBehavior': 'Typing',
+    'settings.typeToFocus': 'Focus the message box when typing in the conversation',
+    'settings.loading': 'Loading settings…',
+    'settings.unavailable': 'Settings unavailable. Reopen the plugin page.',
+    'settings.readOnly': 'This profile is read-only.',
+    'settings.failed': 'Save unconfirmed. Reopen the plugin page to check the setting.',
     'export.error': 'Could not export the current conversation log. Please try again.',
     'export.label': 'Export current conversation log (ZIP)',
     'find.label': 'Find in conversation',

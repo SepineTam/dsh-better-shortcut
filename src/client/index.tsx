@@ -15,6 +15,7 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { ShortcutCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { normalizeBinding, presentBinding } from '@deepseek-ai/dsh-client-shortcuts/protocol'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
@@ -30,6 +31,7 @@ import { LOCALE_DICTIONARIES, NS } from './locale.js'
 import { MAX_SWITCH_SLOTS } from './numbering.js'
 import { ModifierReveal } from './reveal.js'
 import { RowRegistry } from './row-registry.js'
+import { SettingsPanel } from './settings/SettingsPanel.js'
 import { installTypeToFocus } from './type-to-focus.js'
 
 /** Client plugin name used in diagnostics. */
@@ -66,6 +68,22 @@ export function apply(ctx: Context): void {
     }
   }, 'dsh-better-shortcut: locale')
   const form = ctx.configForms.get<Preferences>(name)
+  ctx.effect(
+    () =>
+      ctx.slots.inject('plugins.bundle.config', () =>
+        ctx.slots.register(
+          {
+            name: 'plugins.bundle.config',
+            key: name,
+            locale: NS,
+            inject: () => ({ settings: form, desktop: ctx.shortcuts.runtime === 'desktop' }),
+          },
+          SettingsPanel,
+        ),
+      ),
+    'dsh-better-shortcut: bundle settings',
+  )
+
   // Each feature has its own Cordis lifetime. Disabling it releases its
   // commands, key hints and listeners without disturbing the other features.
   function feature(install: (scope: Context) => void, enabled: (value: Preferences) => boolean) {
