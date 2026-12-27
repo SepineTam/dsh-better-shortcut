@@ -17,9 +17,11 @@ import { normalizeBinding, presentBinding } from '@deepseek-ai/dsh-client-shortc
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { defaults, type Preferences } from '../config.js'
 import { installExport } from './export.js'
 import { installFind } from './find.js'
 import { KeycapBadge } from './KeycapBadge.js'
@@ -28,18 +30,29 @@ import { LOCALE_DICTIONARIES, NS } from './locale.js'
 import { MAX_SWITCH_SLOTS } from './numbering.js'
 import { ModifierReveal } from './reveal.js'
 import { RowRegistry } from './row-registry.js'
+import { installTypeToFocus } from './type-to-focus.js'
 
 /** Client plugin name used in diagnostics. */
 export const name = 'dsh-better-shortcut'
 
 /** Services that must be available before the browser commands are installed. */
-export const inject = ['layout', 'locale', 'shortcuts', 'slots', 'sessions', 'workspaces', 'uiWorkspace']
+export const inject = [
+  'configForms',
+  'conversation',
+  'layout',
+  'locale',
+  'shortcuts',
+  'slots',
+  'sessions',
+  'workspaces',
+  'uiWorkspace',
+]
 
 /** Slot occupant id for the trailing keycap hint. */
 const BADGE_ID = 'better-shortcut-keycap'
 
 /**
- * Install the visible-conversation number switcher.
+ * Bind independently switchable features to the current DSH profile.
  *
  * @param ctx - client root context with locale, shortcuts, slots, session/workspace state and navigation.
  */
@@ -52,9 +65,32 @@ export function apply(ctx: Context): void {
       for (const dispose of disposers) dispose()
     }
   }, 'dsh-better-shortcut: locale')
+  const form = ctx.configForms.get<Preferences>(name)
+  // Each feature has its own Cordis lifetime. Disabling it releases its
+  // commands, key hints and listeners without disturbing the other features.
+  function feature(install: (scope: Context) => void, enabled: (value: Preferences) => boolean) {
+    let dispose: (() => Promise<void>) | undefined
+    const sync = () => {
+      const { status, value } = form.getSnapshot()
+      if (status === 'loading') return
+      if (enabled(status === 'ready' && value ? value : defaults)) {
+        dispose ??= ctx.plugin(install).dispose
+      } else if (dispose) {
+        void dispose()
+        dispose = undefined
+      }
+    }
+    ctx.effect(() => form.subscribe(sync), `dsh-better-shortcut: ${install.name}`)
+    sync()
+  }
+  feature(installSwitch, (p) => p.shortcuts.sessionSwitch)
+  feature(installFind, (p) => p.shortcuts.conversationFind)
+  feature(installExport, (p) => p.shortcuts.conversationExport)
+  feature(installTypeToFocus, (p) => p.inputBehavior.typeToFocus)
+}
+
+function installSwitch(ctx: Context): void {
   const t = ctx.locale.bind(NS)
-  installFind(ctx)
-  installExport(ctx)
 
   const isVisibleConversation = (id: string): boolean => {
     const archived = ctx.workspaces.list.getSnapshot().archivedSessionIds as readonly string[]
@@ -121,7 +157,8 @@ export function apply(ctx: Context): void {
     // session stays the same in that state, but pressing its number must still
     // reveal the conversation; only skip when the conversation is already the
     // visible main surface.
-    if (ctx.layout.panelInfo.getSnapshot().activePanelId === null && currentSessionId() === target) return true
+    if (ctx.layout.panelInfo.getSnapshot().activePanelId === null && currentSessionId() === target)
+      return true
     ctx.uiWorkspace.openSession(target as SessionId)
     return true
   }
