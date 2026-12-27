@@ -1,12 +1,25 @@
 import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-settings'
+import Schema from '@deepseek-ai/schemastery'
+import { defaults } from './config.js'
 
-/** Host-side plugin name; all user-facing behavior lives in the browser entry. */
 export const name = 'dsh-better-shortcut'
 
-/**
- * Host placeholder. Number-key switching is entirely a client feature, so the
- * Host half only has to exist for the bundle to mount.
- */
-export function apply(_ctx: Context): void {
-  // Intentionally empty until a Host capability is needed.
+// Volatile fields are editable through DSH's profile settings without a restart.
+export const Config = Schema.object({
+  shortcuts: Schema.object({
+    sessionSwitch: Schema.boolean().default(defaults.shortcuts.sessionSwitch).volatile(),
+    conversationFind: Schema.boolean().default(defaults.shortcuts.conversationFind).volatile(),
+    conversationExport: Schema.boolean().default(defaults.shortcuts.conversationExport).volatile(),
+  }),
+  inputBehavior: Schema.object({
+    typeToFocus: Schema.boolean().default(defaults.inputBehavior.typeToFocus).volatile(),
+  }),
+})
+
+export function apply(ctx: Context): void {
+  // The bundle detail page owns the controls. Avoid a duplicate generic form.
+  ctx.inject(['settings'], (scope) => {
+    scope.effect(() => scope.settings.configure({ auto: false }, ctx.fiber))
+  })
 }
