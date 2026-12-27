@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.2.0...v1.3.0) (2026-12-27)
+
+
+### Features
+
+* add configurable shortcuts and type-to-focus in conversations ([#16](https://github.com/SepineTam/dsh-better-shortcut/issues/16)) ([bb1314b](https://github.com/SepineTam/dsh-better-shortcut/commit/bb1314b2f142cfb6a6977d44839239a6b85136af))
+
+
+### Bug Fixes
+
+* allow DSH versions from 0.3.0-rc.1 onward ([#18](https://github.com/SepineTam/dsh-better-shortcut/issues/18)) ([ef9d141](https://github.com/SepineTam/dsh-better-shortcut/commit/ef9d141e8e3f1a49a89256d2dc71dca7d67e5b36))
+
 ## [1.2.0](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.1.0...v1.2.0) (2026-12-25)
 
 
