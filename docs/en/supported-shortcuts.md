@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Reveal hints | Hold Command | Hold Ctrl | Hold Ctrl | Hold platform primary modifier | Eligible rows with usable bindings |
 | Switch to conversation 1–9 | Command + 1–9 | Ctrl + 1–9 | Ctrl + 1–9 | No default | Target slot exists; no dialog |
+| Switch to the previous or next conversation | ⌘↑ / ⌘↓ | Not supported | Not supported | Not supported | The sidebar has a neighbor; successive presses work without interrupting active editing |
 | Find in conversation | Command + F | Ctrl + F | Ctrl + F | Command / Ctrl + F | The current transcript is visible and no dialog is open |
 | Export current conversation log | Command + S | Ctrl + S | Ctrl + S | Leaves browser Save Page unchanged | A non-empty conversation is open and DSH provides Download Session Log |
 | Hide hints | Release Command | Release Ctrl | Release Ctrl | Release primary modifier | Hints are revealed |
@@ -18,7 +19,7 @@ See [Switching Conversations](guide/command-number.md) for the numbering rules a
 
 ## Type in the conversation
 
-In builds with these controls, open **Plugins → dsh-better-shortcut**. Under **Shortcuts**, toggle numbered switching with hints, conversation search, or desktop log export individually. All three start enabled. DSH saves each change to the current profile.
+In builds with these controls, open **Plugins → dsh-better-shortcut**. Under **Shortcuts**, toggle numbered switching with hints, conversation search, desktop log export, or adjacent switching on macOS Desktop individually. Each starts enabled. DSH saves changes to the current profile.
 
 Under **Typing**, turn on **Focus the message box when typing in the conversation**. This option starts off.
 

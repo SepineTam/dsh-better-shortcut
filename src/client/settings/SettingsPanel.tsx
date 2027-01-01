@@ -1,11 +1,12 @@
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { useCallback, useState, useSyncExternalStore } from 'react'
-import type { Preferences } from '../../config.js'
+import { defaults, type Preferences } from '../../config.js'
 import type { BetterShortcutMessage } from '../locale.js'
 
 interface Props {
   settings: ConfigForm<Preferences>
   desktop: boolean
+  adjacentSwitchAvailable: boolean
   t: (key: BetterShortcutMessage) => string
 }
 
@@ -72,7 +73,7 @@ function Toggle({
 }
 
 /** The profile is authoritative. Only reflect a change once the host accepts it. */
-export function SettingsPanel({ settings, desktop, t }: Props) {
+export function SettingsPanel({ settings, desktop, adjacentSwitchAvailable, t }: Props) {
   const snapshot = useSyncExternalStore(
     useCallback((notify) => settings.subscribe(notify), [settings]),
     () => settings.getSnapshot(),
@@ -89,7 +90,7 @@ export function SettingsPanel({ settings, desktop, t }: Props) {
     setStatus('saving')
     try {
       const accepted = await settings.mutate(
-        [{ op: 'set', path: [section, field], value: !value[section][field] }],
+        [{ op: 'set', path: [section, field], value: !(value[section][field] ?? defaults[section][field]) }],
         revision,
       )
       setStatus(accepted ? 'idle' : 'error')
@@ -103,6 +104,7 @@ export function SettingsPanel({ settings, desktop, t }: Props) {
       <ShortcutsSection
         t={t}
         desktop={desktop}
+        adjacentSwitchAvailable={adjacentSwitchAvailable}
         value={value.shortcuts}
         disabled={disabled}
         change={(field) => void save('shortcuts', field)}
@@ -122,15 +124,18 @@ export function SettingsPanel({ settings, desktop, t }: Props) {
 function ShortcutsSection({
   t,
   desktop,
+  adjacentSwitchAvailable,
   value,
   disabled,
   change,
-}: Pick<Props, 't' | 'desktop'> & {
+}: Pick<Props, 't' | 'desktop' | 'adjacentSwitchAvailable'> & {
   value: Preferences['shortcuts']
   disabled: boolean
   change: (field: Field<'shortcuts'>) => void
 }) {
-  const fields: Field<'shortcuts'>[] = ['sessionSwitch', 'conversationFind']
+  const fields: Field<'shortcuts'>[] = ['sessionSwitch']
+  if (adjacentSwitchAvailable) fields.push('adjacentSessionSwitch')
+  fields.push('conversationFind')
   if (desktop) fields.push('conversationExport')
   return (
     <section>
@@ -139,7 +144,7 @@ function ShortcutsSection({
         <Toggle
           key={field}
           label={t(`settings.${field}`)}
-          checked={value[field]}
+          checked={value[field] ?? defaults.shortcuts[field]}
           disabled={disabled}
           onChange={() => change(field)}
         />

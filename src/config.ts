@@ -2,6 +2,7 @@
 export const defaults = {
   shortcuts: {
     sessionSwitch: true,
+    adjacentSessionSwitch: true,
     conversationFind: true,
     conversationExport: true,
   },

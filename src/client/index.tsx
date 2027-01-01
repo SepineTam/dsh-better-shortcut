@@ -1,11 +1,9 @@
 /**
  * dsh-better-shortcut browser entry.
  *
- * Registers nine position commands (`primary` + 1..9) in the host shortcuts
- * service. Each command resolves against the rows currently laid out in the
- * workspace sidebar and opens the target through the host's navigation
- * service. A trailing row occupant both shows the effective keycap and feeds
- * the visibility probe; see row-registry.ts.
+ * Switches by number or by adjacent row in the workspace sidebar. A trailing
+ * row occupant shows the effective number keycap and feeds the shared visibility
+ * probe; see row-registry.ts.
  */
 
 import type { Context } from '@deepseek-ai/cordis'
@@ -23,6 +21,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { defaults, type Preferences } from '../config.js'
+import { installAdjacentSwitch } from './adjacent-switch.js'
 import { installExport } from './export.js'
 import { installFind } from './find.js'
 import { KeycapBadge } from './KeycapBadge.js'
@@ -68,6 +67,7 @@ export function apply(ctx: Context): void {
     }
   }, 'dsh-better-shortcut: locale')
   const form = ctx.configForms.get<Preferences>(name)
+  const adjacentSwitchAvailable = ctx.shortcuts.runtime === 'desktop' && ctx.shortcuts.platform === 'macos'
   ctx.effect(
     () =>
       ctx.slots.inject('plugins.bundle.config', () =>
@@ -76,7 +76,11 @@ export function apply(ctx: Context): void {
             name: 'plugins.bundle.config',
             key: name,
             locale: NS,
-            inject: () => ({ settings: form, desktop: ctx.shortcuts.runtime === 'desktop' }),
+            inject: () => ({
+              settings: form,
+              desktop: ctx.shortcuts.runtime === 'desktop',
+              adjacentSwitchAvailable,
+            }),
           },
           SettingsPanel,
         ),
@@ -101,33 +105,48 @@ export function apply(ctx: Context): void {
     ctx.effect(() => form.subscribe(sync), `dsh-better-shortcut: ${install.name}`)
     sync()
   }
-  feature(installSwitch, (p) => p.shortcuts.sessionSwitch)
+  const registry = new RowRegistry({ isSwitchable: (id) => isSwitchableSession(ctx, id) })
+  const reveal = new ModifierReveal(ctx.shortcuts.platform)
+  ctx.effect(() => () => registry.dispose(), 'dsh-better-shortcut: row registry')
+  const adjacentEnabled = (p: Preferences) =>
+    adjacentSwitchAvailable && (p.shortcuts.adjacentSessionSwitch ?? defaults.shortcuts.adjacentSessionSwitch)
+  feature(
+    function sidebarRows(scope) {
+      installRowTracking(scope, registry, reveal)
+    },
+    (p) => p.shortcuts.sessionSwitch || adjacentEnabled(p),
+  )
+  feature(
+    function numberSwitch(scope) {
+      installNumberSwitch(scope, registry, reveal)
+    },
+    (p) => p.shortcuts.sessionSwitch,
+  )
+  feature(function adjacentSwitch(scope) {
+    installAdjacentSwitch(scope, (direction) => {
+      if (scope.layout.panelInfo.getSnapshot().activePanelId !== null) return undefined
+      const current = currentSessionId(scope)
+      return current === undefined ? undefined : registry.resolveAdjacent(current, direction)
+    })
+  }, adjacentEnabled)
   feature(installFind, (p) => p.shortcuts.conversationFind)
   feature(installExport, (p) => p.shortcuts.conversationExport)
   feature(installTypeToFocus, (p) => p.inputBehavior.typeToFocus)
 }
 
-function installSwitch(ctx: Context): void {
-  const t = ctx.locale.bind(NS)
+function isSwitchableSession(ctx: Context, id: string): boolean {
+  const archived = ctx.workspaces.list.getSnapshot().archivedSessionIds as readonly string[]
+  if (archived.includes(id)) return false
+  const summary = ctx.sessions.list.getSnapshot().byId[id as SessionId]
+  return summary !== undefined && !summary.blank && summary.origin !== 'subagent' && summary.origin !== 'side'
+}
 
-  const isVisibleConversation = (id: string): boolean => {
-    const archived = ctx.workspaces.list.getSnapshot().archivedSessionIds as readonly string[]
-    if (archived.includes(id)) return false
-    const summary = ctx.sessions.list.getSnapshot().byId[id as SessionId]
-    if (summary === undefined || summary.blank) return false
-    return summary.origin !== 'subagent' && summary.origin !== 'side'
-  }
+function currentSessionId(ctx: Context): string | undefined {
+  const rows = Object.values(ctx.sessions.list.getSnapshot().byId) as SessionSummary[]
+  return rows.find((row) => (row.retainedBy?.mainView ?? 0) > 0)?.id
+}
 
-  const registry = new RowRegistry({ isSwitchable: isVisibleConversation })
-  const reveal = new ModifierReveal(ctx.shortcuts.platform)
-
-  ctx.effect(() => reveal.attach(window), 'dsh-better-shortcut: hold-to-reveal observer')
-  ctx.effect(
-    () => () => {
-      registry.dispose()
-    },
-    'dsh-better-shortcut: row registry',
-  )
+function installRowTracking(ctx: Context, registry: RowRegistry, reveal: ModifierReveal): void {
   // Rank pills and effective keycaps both depend on these snapshots.
   ctx.effect(
     () => ctx.workspaces.list.subscribe(() => registry.invalidate()),
@@ -161,11 +180,11 @@ function installSwitch(ctx: Context): void {
       ),
     'dsh-better-shortcut: row keycap slot',
   )
+}
 
-  const currentSessionId = (): string | undefined => {
-    const rows = Object.values(ctx.sessions.list.getSnapshot().byId) as SessionSummary[]
-    return rows.find((row) => (row.retainedBy?.mainView ?? 0) > 0)?.id
-  }
+function installNumberSwitch(ctx: Context, registry: RowRegistry, reveal: ModifierReveal): void {
+  const t = ctx.locale.bind(NS)
+  ctx.effect(() => reveal.attach(window), 'dsh-better-shortcut: hold-to-reveal observer')
 
   const switchTo = (position: number): boolean => {
     const target = registry.resolve(position)
@@ -175,7 +194,7 @@ function installSwitch(ctx: Context): void {
     // session stays the same in that state, but pressing its number must still
     // reveal the conversation; only skip when the conversation is already the
     // visible main surface.
-    if (ctx.layout.panelInfo.getSnapshot().activePanelId === null && currentSessionId() === target)
+    if (ctx.layout.panelInfo.getSnapshot().activePanelId === null && currentSessionId(ctx) === target)
       return true
     ctx.uiWorkspace.openSession(target as SessionId)
     return true
