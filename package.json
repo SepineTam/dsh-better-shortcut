@@ -47,7 +47,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "prepack": "npm run build",
-    "test:find": "node tests/find-browser.mjs"
+    "test:find": "node tests/find-browser.mjs",
+    "test:switch": "npm run build && node --test tests/switch.test.mjs"
   },
   "engines": {
     "dsh": ">=0.3.0-rc.1",

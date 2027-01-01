@@ -9,6 +9,7 @@ export const name = 'dsh-better-shortcut'
 export const Config = Schema.object({
   shortcuts: Schema.object({
     sessionSwitch: Schema.boolean().default(defaults.shortcuts.sessionSwitch).volatile(),
+    adjacentSessionSwitch: Schema.boolean().default(defaults.shortcuts.adjacentSessionSwitch).volatile(),
     conversationFind: Schema.boolean().default(defaults.shortcuts.conversationFind).volatile(),
     conversationExport: Schema.boolean().default(defaults.shortcuts.conversationExport).volatile(),
   }),

@@ -21,7 +21,7 @@ export interface RowSnapshot {
 
 /** Injectable behavior for tests and for tightening production checks. */
 export interface RowRegistryOptions {
-  /** Whether a session in a rendered row may currently be opened by number key. */
+  /** Whether a session in a rendered row may currently be opened by shortcut. */
   readonly isSwitchable: (sessionId: string) => boolean
   /** Whether a registered anchor's row is laid out; defaults to a DOM check. */
   readonly isVisible?: (anchor: Element) => boolean
@@ -143,18 +143,7 @@ export class RowRegistry {
    */
   readonly getSnapshot = (): RowSnapshot => {
     if (this.cached !== null && !this.dirty) return this.cached
-    const mounted: { sessionId: string; anchor: Element }[] = []
-    for (const [sessionId, record] of this.anchors) {
-      if (record.anchor.isConnected === false) continue
-      if (!this.isVisible(record.anchor)) continue
-      mounted.push({ sessionId, anchor: record.anchor })
-    }
-    mounted.sort((left, right) => this.compare(left.anchor, right.anchor))
-    const ranks = rankVisibleSessions(
-      mounted.map((entry) => entry.sessionId),
-      this.isSwitchable,
-      this.limit,
-    )
+    const ranks = rankVisibleSessions(this.visibleInOrder(), this.isSwitchable, this.limit)
     this.built += 1
     this.cached = Object.freeze({
       version: this.built,
@@ -175,6 +164,23 @@ export class RowRegistry {
     if (!Number.isInteger(position) || position < 1 || position > this.limit) return undefined
     this.dirty = true
     return this.getSnapshot().slots[position]
+  }
+
+  /** Find a neighbor in live sidebar order, without the number-key limit or wrapping. */
+  resolveAdjacent(sessionId: string, direction: -1 | 1): string | undefined {
+    const ordered = this.visibleInOrder().filter(this.isSwitchable)
+    const current = ordered.indexOf(sessionId)
+    return current < 0 ? undefined : ordered[current + direction]
+  }
+
+  private visibleInOrder(): string[] {
+    const mounted: { sessionId: string; anchor: Element }[] = []
+    for (const [sessionId, { anchor }] of this.anchors) {
+      if (anchor.isConnected === false || !this.isVisible(anchor)) continue
+      mounted.push({ sessionId, anchor })
+    }
+    mounted.sort((left, right) => this.compare(left.anchor, right.anchor))
+    return mounted.map(({ sessionId }) => sessionId)
   }
 
   /** Release observers, anchors and subscribers on plugin unload. */
