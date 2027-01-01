@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.3.0...v1.4.0) (2027-01-01)
+
+
+### Features
+
+* add adjacent conversation shortcuts on macOS ([#19](https://github.com/SepineTam/dsh-better-shortcut/issues/19)) ([b84cccc](https://github.com/SepineTam/dsh-better-shortcut/commit/b84ccccd6226f99e985e7b19be358670c02a21a8))
+
 ## [1.3.0](https://github.com/SepineTam/dsh-better-shortcut/compare/v1.2.0...v1.3.0) (2026-12-27)
 
 
